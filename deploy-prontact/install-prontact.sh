@@ -146,13 +146,13 @@ docker compose version --short | awk -F. '{ exit !($1>2 || ($1==2 && ($2>24 || (
 mkdir -p ssl
 [ -f ssl/dh.pem ] || cp ssl-self-signed/dh.pem ssl/dh.pem
 install -m 755 "${HERE}/certbot-deploy-hook.sh" /etc/letsencrypt/renewal-hooks/deploy/billionmail.sh
-install -m 644 "/etc/letsencrypt/live/${MAIL_DOMAIN}/fullchain.pem" ssl/cert.pem
-install -m 600 "/etc/letsencrypt/live/${MAIL_DOMAIN}/privkey.pem"   ssl/key.pem
-ok "Certificat copié dans ./ssl (SMTP/IMAP) + hook de renouvellement"
 
 info "Redémarrage des conteneurs"
 docker compose up -d --remove-orphans
-docker compose restart postfix-billionmail dovecot-billionmail core-billionmail >/dev/null
+# Certificat Let's Encrypt pour SMTP/IMAP (défaut + SNI), redémarre postfix/dovecot
+bash /etc/letsencrypt/renewal-hooks/deploy/billionmail.sh
+ok "Certificat Let's Encrypt installé pour SMTP/IMAP + hook de renouvellement"
+docker compose restart core-billionmail >/dev/null
 
 for i in $(seq 1 30); do
     curl -fsS -o /dev/null "http://127.0.0.1:${HTTP_PORT_LOCAL}/" && break
