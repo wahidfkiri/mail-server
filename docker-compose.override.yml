@@ -1,0 +1,15 @@
+# Prontact — surcharge chargée automatiquement par `docker compose`.
+#
+# Sur le serveur, nginx (hôte) occupe déjà 80/443 pour prontact.com et sert
+# messagerie.prontact.com en reverse proxy. Le panneau BillionMail n'est donc
+# exposé que sur la boucle locale : nginx -> http://127.0.0.1:${HTTP_PORT}.
+# Les ports mail (25, 465, 587, 143, 993, 110, 995) restent publics (voir
+# docker-compose.yml).
+#
+# `!override` demande Docker Compose >= 2.24.4.
+
+services:
+  core-billionmail:
+    ports: !override
+      - "127.0.0.1:${HTTP_PORT:-5678}:${HTTP_PORT:-5678}"
+      - "127.0.0.1:${HTTPS_PORT:-5679}:${HTTPS_PORT:-5679}"
